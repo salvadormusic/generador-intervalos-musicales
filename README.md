@@ -84,18 +84,6 @@ Solo necesitas un navegador moderno:
 
 No requiere instalación de paquetes ni servidor backend.
 
-### Uso
-
-1. Descarga o clona el repositorio:
-
-```bash
-git clone https://github.com/salvadormusic/generador-intervalos-musicales.git
-```
-
-2. Abre `index.html` en el navegador.
-
-3. También puedes publicar el repositorio mediante GitHub Pages.
-
 ## 🇬🇧 English
 
 A web application for creating, solving and projecting musical interval exercises up to the perfect octave.
@@ -177,18 +165,6 @@ You only need a modern web browser:
 - Safari
 
 No package installation or backend server is required.
-
-### Usage
-
-1. Download or clone the repository:
-
-```bash
-git clone https://github.com/salvadormusic/generador-intervalos-musicales.git
-```
-
-2. Open `index.html` in your browser.
-
-3. The project can also be published using GitHub Pages.
 
 ## 🛠️ Tecnologías / Technologies
 
