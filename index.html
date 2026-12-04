@@ -1,25 +1,316 @@
-                <button type="button" onclick="clearAllQuestions()" class="px-2.5 py-1.5 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold text-xs transition">
-                  Vaciar
-                </button>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creador, Test y Pizarra de Intervalos Musicales V1.1.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          colors: {
+            paper: '#FAF9F5',
+            ink: '#1E293B',
+            navy: '#0F172A',
+            gold: '#D97706',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F5;
+      color: #1E293B;
+    }
+
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+      }
+      .exam-card-print {
+        break-inside: avoid;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Barra de navegación superior -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 font-serif font-bold text-2xl shadow-inner">
+          𝄞
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-lg sm:text-xl tracking-tight text-white leading-tight">
+  <span class="text-amber-400 font-sans text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/30">Teoría Musical</span>
+</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Creador, evaluador y pizarra digital de intervalos hasta la octava</p>
+        </div>
+      </div>
+
+      <!-- Selector de Modos + Impresión -->
+      <nav class="flex flex-wrap items-center justify-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 gap-1 w-full md:w-auto">
+        <button id="tab-creator" onclick="switchMode('creator')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow-sm whitespace-nowrap">
+          <span>Creador de Examen</span>
+        </button>
+        <button id="tab-exam" onclick="switchMode('exam')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white whitespace-nowrap">
+          <span>Realizar Test</span>
+          <span id="badge-count" class="px-1.5 py-0.5 text-xs rounded-full bg-slate-700 text-amber-300 font-bold">10</span>
+        </button>
+        <button id="tab-board" onclick="switchMode('board')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white whitespace-nowrap">
+          <span>Modo Pizarra</span>
+        </button>
+        <button onclick="openPrintModal()" class="px-3 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-amber-300 hover:bg-slate-700/80 whitespace-nowrap" title="Vista de impresión / PDF">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span class="hidden sm:inline">Vista de Impresión</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notificaciones flotantes -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- MODO 1: CREADOR DE EXAMEN                                 -->
+    <!-- ========================================================= -->
+    <section id="view-creator" class="fade-in space-y-6 no-print">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Columna Izquierda: Generador Automático + Constructor Manual -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <!-- Bloque 1: Generador Automático -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 class="font-serif font-bold text-lg text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 font-sans flex items-center justify-center text-xs font-extrabold">1</span>
+                Generador Automático
+              </h2>
+              <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Hasta 8ª Justa</span>
+            </div>
+
+            <!-- Título del examen -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Título del Examen</label>
+              <input type="text" id="exam-title-input" value="Examen de Teoría Musical: Intervalos hasta la Octava" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition" />
+            </div>
+
+            <!-- Nº Preguntas y Clave -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Nº Preguntas</label>
+                <select id="cfg-count" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="5">5 preguntas</option>
+                  <option value="10" selected>10 preguntas</option>
+                  <option value="15">15 preguntas</option>
+                  <option value="20">20 preguntas</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Clave Musical</label>
+                <select id="cfg-clef" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="treble" selected>Clave de Sol (𝄞)</option>
+                  <option value="bass">Clave de Fa (𝄢)</option>
+                  <option value="both">Ambas (Sol y Fa)</option>
+                </select>
               </div>
             </div>
 
-            <div class="mt-4 mb-4 p-3 rounded-xl border border-slate-200 bg-paper">
-              <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2">
-                <button type="button" onclick="saveCurrentExam()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition whitespace-nowrap">
-                  Guardar examen
-                </button>
-                <div class="flex-1 min-w-0">
-                  <label for="saved-exams-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Exámenes guardados</label>
-                  <select id="saved-exams-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white text-slate-700">
-                    <option value="">Sin exámenes guardados</option>
-                  </select>
+            <!-- Dirección y Alteraciones -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Dirección</label>
+                <select id="cfg-direction" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="mixed" selected>Mixto (Asc, Desc y Armónico)</option>
+                  <option value="melodic">Melódico (Asc. y Desc.)</option>
+                  <option value="asc">Solo Ascendente (↗)</option>
+                  <option value="desc">Solo Descendente (↘)</option>
+                  <option value="harm">Solo Armónico (Simultáneo)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Alteraciones Base</label>
+                <select id="cfg-accidentals" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="natural">Naturales (Sin alteraciones)</option>
+                  <option value="basic" selected>Sostenidos y Bemoles básicos</option>
+                  <option value="all">Todas (con dobles alteraciones)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Modo de Corrección y Audio -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Modo de Corrección</label>
+                <select id="cfg-feedback" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="immediate" selected>Inmediata al responder</option>
+                  <option value="end">Al finalizar el examen</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Audio en Test</label>
+                <select id="cfg-audio" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="enabled" selected>Botón escuchar activo</option>
+                  <option value="disabled">Solo lectura visual</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Selector interactivo de intervalos permitidos -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Intervalos Permitidos</label>
+                <div class="flex items-center gap-2 text-xs">
+                  <button type="button" onclick="selectAllIntervals(true)" class="font-semibold text-amber-700 hover:text-amber-800">Todos</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="selectAllIntervals(false)" class="font-semibold text-slate-500 hover:text-slate-800">Ninguno</button>
                 </div>
-                <button type="button" onclick="loadSavedExam()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition whitespace-nowrap">
-                  Cargar
+              </div>
+              <div id="intervals-chips-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                <!-- Se genera dinámicamente -->
+              </div>
+            </div>
+
+            <button type="button" onclick="generateExamQuestions(false)" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-slate-950 font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Generar Examen</span>
+            </button>
+          </div>
+
+          <!-- Bloque 2: Constructor Manual de Preguntas -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="font-serif font-bold text-lg text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-sans flex items-center justify-center text-xs font-extrabold">2</span>
+                Constructor Manual
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Clave</label>
+                <select id="man-clef" onchange="populateManualRoots(); updateManualPreview();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="treble">Clave de Sol (𝄞)</option>
+                  <option value="bass">Clave de Fa (𝄢)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Nota Base</label>
+                <select id="man-root" onchange="updateManualPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <!-- Se puebla según la clave -->
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Intervalo</label>
+                <select id="man-interval" onchange="updateManualPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <!-- Los 12 intervalos -->
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Dirección</label>
+                <select id="man-direction" onchange="updateManualPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="asc">Ascendente (↗)</option>
+                  <option value="desc">Descendente (↘)</option>
+                  <option value="harm">Armónico (Simultáneo)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Vista previa SVG en tiempo real -->
+            <div class="bg-paper rounded-xl border border-slate-200 p-3 flex flex-col items-center">
+              <div class="w-full flex items-center justify-between mb-1 px-1">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Vista previa en vivo</span>
+                <button type="button" onclick="playManualPreviewAudio()" class="text-xs font-semibold text-amber-700 hover:text-amber-800 flex items-center gap-1 bg-amber-100/70 px-2 py-0.5 rounded-lg">
+                  <span>🔊 Escuchar</span>
                 </button>
-                <button type="button" onclick="deleteSavedExam()" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 font-bold text-xs transition whitespace-nowrap">
-                  Borrar
+              </div>
+              <div id="manual-svg-preview" class="w-full max-w-[260px] flex justify-center"></div>
+              <p id="manual-notes-label" class="text-xs font-semibold text-slate-700 mt-1 text-center"></p>
+            </div>
+
+            <button type="button" onclick="addManualQuestion()" class="w-full py-2.5 px-4 rounded-xl border-2 border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>Añadir Pregunta al Examen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Lista de Preguntas del Examen Actual -->
+        <div class="lg:col-span-7">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+              <div>
+                <h2 class="font-serif font-bold text-slate-900 text-xl">Examen Actual (<span id="list-count">0</span> preguntas)</h2>
+                <p class="text-xs text-slate-500">Revisa, escucha, reordena o elimina ejercicios antes de iniciar o proyectar.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="switchMode('exam')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shadow-sm">
+                  Realizar Test →
+                </button>
+                <button type="button" onclick="switchMode('board')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition shadow-sm">
+                  Proyectar en Pizarra
+                </button>
+                <button type="button" onclick="openPrintModal()" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
+                  Imprimir
+                </button>
+                <button type="button" onclick="clearAllQuestions()" class="px-2.5 py-1.5 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold text-xs transition">
+                  Vaciar
                 </button>
               </div>
             </div>
@@ -27,3 +318,1765 @@
             <div id="questions-list-container" class="space-y-3 max-h-[820px] overflow-y-auto pr-1">
               <!-- Tarjetas de preguntas -->
             </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODO 2: REALIZAR TEST INTERACTIVO                         -->
+    <!-- ========================================================= -->
+    <section id="view-exam" class="hidden fade-in no-print max-w-3xl mx-auto">
+      
+      <!-- Tarjeta de pregunta activa -->
+      <div id="exam-active-card" class="bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden">
+        <!-- Cabecera y barra de progreso -->
+        <div class="bg-slate-900 text-white px-6 py-4">
+          <div class="flex items-center justify-between text-sm font-semibold mb-2.5">
+            <span>Pregunta <span id="exam-q-current" class="text-amber-400">1</span> de <span id="exam-q-total">10</span></span>
+            <span id="exam-score-live" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-400 text-xs font-bold">Aciertos: 0</span>
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div id="exam-progress-bar" class="bg-amber-500 h-full transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Identifica el intervalo</span>
+              <div class="mt-1">
+                <span id="exam-q-dir-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
+                  Ascendente ↗
+                </span>
+              </div>
+            </div>
+            <div id="exam-audio-controls">
+              <button type="button" onclick="playCurrentExamInterval()" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-sm transition flex items-center gap-2 shadow-sm">
+                <span>🔊 Escuchar intervalo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pentagrama grande -->
+          <div class="bg-paper rounded-2xl border border-slate-200 p-4 sm:p-6 flex justify-center">
+            <div id="exam-svg-stage" class="w-full max-w-[360px]"></div>
+          </div>
+
+          <!-- Opciones A, B, C, D -->
+          <div id="exam-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Botones de respuesta -->
+          </div>
+
+          <!-- Caja de retroalimentación inmediata -->
+          <div id="exam-feedback-box" class="hidden rounded-xl p-4 border text-sm">
+            <div class="flex items-start gap-2.5">
+              <span id="exam-feedback-icon" class="text-lg">✅</span>
+              <div>
+                <p id="exam-feedback-title" class="font-bold"></p>
+                <p id="exam-feedback-detail" class="text-xs mt-1 opacity-90"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navegación entre preguntas -->
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button type="button" id="exam-prev-btn" onclick="prevExamQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition disabled:opacity-40">
+              ← Anterior
+            </button>
+            <button type="button" id="exam-next-btn" onclick="nextExamQuestion()" disabled class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white font-bold text-sm transition shadow-sm">
+              Siguiente pregunta →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla Final de Resultados -->
+      <div id="exam-results-card" class="hidden space-y-6 fade-in">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-md p-6 sm:p-8 text-center space-y-5">
+          <div id="result-trophy" class="text-5xl">🏆</div>
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">Resultado del Examen</h2>
+            <p id="result-message" class="text-sm text-slate-600 mt-1"></p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+            <div class="bg-paper p-3.5 rounded-xl border border-slate-200">
+              <span class="block text-xs font-semibold text-slate-500">Aciertos</span>
+              <span id="res-score" class="text-xl sm:text-2xl font-extrabold text-slate-900">8/10</span>
+            </div>
+            <div class="bg-paper p-3.5 rounded-xl border border-slate-200">
+              <span class="block text-xs font-semibold text-slate-500">Nota (0-10)</span>
+              <span id="res-grade10" class="text-xl sm:text-2xl font-extrabold text-amber-600">8.0</span>
+            </div>
+            <div class="bg-paper p-3.5 rounded-xl border border-slate-200">
+              <span class="block text-xs font-semibold text-slate-500">Calificación</span>
+              <span id="res-grade" class="text-base sm:text-lg font-extrabold text-emerald-700">Notable</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button type="button" onclick="restartCurrentExam()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm transition">
+              Repetir mismo test
+            </button>
+            <button type="button" onclick="generateAndStartNewExam()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition shadow-sm">
+              Generar nuevo test
+            </button>
+            <button type="button" onclick="switchMode('creator')" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+              Volver al Creador
+            </button>
+          </div>
+        </div>
+
+        <!-- Revisión detallada -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
+          <h3 class="font-serif font-bold text-lg text-slate-900 border-b border-slate-100 pb-3">Revisión detallada</h3>
+          <div id="results-breakdown-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODO 3: MODO PIZARRA / PROYECCIÓN EN AULA                 -->
+    <!-- ========================================================= -->
+    <section id="view-board" class="hidden fade-in no-print">
+      
+      <!-- Panel de Configuración previa a la proyección -->
+      <div id="board-setup-card" class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/90 shadow-md p-6 sm:p-8 space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Aula / Pizarra Digital</span>
+            <span class="text-xs font-semibold text-slate-500"><span id="board-setup-qcount">10</span> preguntas cargadas</span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Configuración del Modo Pizarra</h2>
+          <p class="text-sm text-slate-600 mt-1">Proyecta las preguntas automáticamente con temporizador para que el alumnado responda en su cuaderno o plantilla.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="bg-paper p-4 rounded-xl border border-slate-200 space-y-2.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Tiempo por pregunta</label>
+            <select id="board-time-preset" onchange="toggleCustomBoardTime()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="10">10 segundos (Rápido)</option>
+              <option value="15">15 segundos</option>
+              <option value="20" selected>20 segundos (Recomendado)</option>
+              <option value="30">30 segundos</option>
+              <option value="45">45 segundos</option>
+              <option value="60">60 segundos (1 minuto)</option>
+              <option value="custom">Personalizado en segundos...</option>
+            </select>
+            <div id="board-custom-time-wrap" class="hidden pt-1">
+              <div class="flex items-center gap-2">
+                <input type="number" id="board-custom-seconds" min="3" max="600" value="25" class="w-24 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-center" />
+                <span class="text-xs font-medium text-slate-600">segundos</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-paper p-4 rounded-xl border border-slate-200 space-y-2.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Al agotar el tiempo</label>
+            <select id="board-advance-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="direct" selected>Pasar automáticamente a la siguiente</option>
+              <option value="reveal3">Mostrar solución 3s y pasar</option>
+              <option value="pause">Pausar y esperar al profesor</option>
+            </select>
+            <p class="text-xs text-slate-500">Al terminar todas las preguntas se mostrará la Hoja de Corrección en Pizarra.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            <input type="checkbox" id="board-auto-audio" checked class="w-4 h-4 accent-amber-600 rounded" />
+            <div>
+              <span class="block text-sm font-semibold text-slate-800">Reproducir audio automáticamente</span>
+              <span class="block text-xs text-slate-500">Suena el intervalo al mostrar cada pregunta</span>
+            </div>
+          </label>
+          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            <input type="checkbox" id="board-chime-alert" checked class="w-4 h-4 accent-amber-600 rounded" />
+            <div>
+              <span class="block text-sm font-semibold text-slate-800">Aviso sonoro en últimos 3s</span>
+              <span class="block text-xs text-slate-500">Señal acústica suave antes de cambiar</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+          <button type="button" onclick="switchMode('creator')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+            ← Volver al Creador
+          </button>
+          <button type="button" onclick="startBoardSession()" class="px-7 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base transition shadow-lg flex items-center gap-2.5">
+            <span>Iniciar Proyección en Pizarra</span>
+            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pantalla de Proyección Activa -->
+      <div id="board-stage-card" class="hidden bg-white rounded-3xl border-2 border-slate-300 shadow-2xl overflow-hidden">
+        <div class="bg-slate-950 text-white px-6 sm:px-8 py-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3 sm:gap-4">
+              <span class="px-4 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-base sm:text-lg tracking-tight">
+                PREGUNTA <span id="board-q-num">1</span> / <span id="board-q-total">10</span>
+              </span>
+              <span id="board-dir-badge" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-sm sm:text-base border border-slate-700">
+                Ascendente ↗
+              </span>
+              <span id="board-paused-badge" class="hidden px-3 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs uppercase tracking-wider animate-pulse">
+                ⏸ En Pausa
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div id="board-timer-box" class="flex items-center gap-2.5 px-4 py-1.5 rounded-2xl bg-slate-900 border-2 border-slate-700 transition-colors">
+                <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span id="board-timer-display" class="font-mono text-2xl sm:text-3xl font-extrabold text-white tabular-nums">00:20</span>
+              </div>
+              <button type="button" onclick="toggleBoardFullscreen()" title="Pantalla completa" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden mt-3.5">
+            <div id="board-progress-bar" class="bg-emerald-400 h-full transition-all duration-150 ease-linear" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-10 bg-paper/60">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-6 bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-6 shadow-sm flex flex-col items-center justify-center">
+              <div id="board-svg-stage" class="w-full max-w-[440px] flex justify-center"></div>
+              <div id="board-reveal-banner" class="hidden mt-3 px-4 py-2 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-950 font-bold text-base sm:text-lg text-center w-full fade-in">
+                Solución: <span id="board-reveal-text">3ª Mayor</span>
+              </div>
+            </div>
+
+            <div id="board-options-grid" class="lg:col-span-6 grid grid-cols-1 gap-3.5">
+              <!-- Opciones A, B, C, D gigantes -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles del docente en vivo -->
+        <div class="bg-slate-100 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="boardPrevQuestion()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-sm shadow-sm transition">
+              ← Anterior
+            </button>
+            <button type="button" id="board-pause-btn" onclick="toggleBoardPause()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm shadow-sm transition flex items-center gap-1.5">
+              <span>⏸ Pausar</span>
+            </button>
+            <button type="button" onclick="boardNextQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition">
+              Siguiente →
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="playCurrentBoardAudio()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-slate-300 text-slate-800 font-semibold text-sm shadow-sm transition">
+              🔊 Repetir Audio
+            </button>
+            <button type="button" id="board-toggle-sol-btn" onclick="toggleBoardSolution()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-300 text-slate-800 font-semibold text-sm shadow-sm transition">
+              👁 Revelar Solución
+            </button>
+            <button type="button" onclick="exitBoardToSetup()" class="px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold text-sm transition">
+              Salir
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla Final: Hoja de Corrección en Pizarra -->
+      <div id="board-summary-card" class="hidden space-y-6 fade-in">
+        <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+          <div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950 uppercase tracking-wider">Proyección Finalizada</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-2">Hoja de Corrección en Pizarra</h2>
+            <p class="text-slate-300 text-sm mt-1">Soluciones completas del examen. Pulsa el altavoz de cualquier tarjeta para escuchar el intervalo en clase.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="startBoardSession()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition">
+              Repetir proyección
+            </button>
+            <button type="button" onclick="exitBoardToSetup()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition">
+              Configurar pizarra
+            </button>
+          </div>
+        </div>
+
+        <div id="board-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Tarjetas de corrección -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CONTENEDOR OCULTO PARA IMPRESIÓN (@media print)           -->
+    <!-- ========================================================= -->
+    <section id="print-sheet-container" class="hidden print-only space-y-6"></section>
+
+  </main>
+  <footer class="no-print bg-slate-900 text-slate-300 text-center px-4 py-8 mt-auto">
+    <div class="max-w-3xl mx-auto space-y-3 text-sm">
+      <p>
+        Created by
+        <a class="text-amber-400 hover:text-amber-300 underline"
+           href="https://www.instagram.com/salvador_musiccomposer/"
+           target="_blank"
+           rel="noopener noreferrer">salvador_musiccomposer</a>
+      </p>
+
+      <p>Si esta herramienta te resulta útil, puedes apoyar a estas organizaciones:</p>
+
+      <p>
+        <a class="text-amber-400 hover:text-amber-300 underline"
+           href="https://www.alcerbadajoz.org"
+           target="_blank"
+           rel="noopener noreferrer">ALCER Badajoz</a>
+      </p>
+
+      <details class="pt-1">
+        <summary class="cursor-pointer font-semibold text-slate-200 hover:text-white">Otras</summary>
+        <div class="mt-3 space-y-2">
+          <p><a class="hover:text-amber-300 underline" href="https://www.msf.es/colabora/haz-un-donativo" target="_blank" rel="noopener noreferrer">Donar a Médicos Sin Fronteras</a></p>
+          <p><a class="hover:text-amber-300 underline" href="https://www.caritas.es/meridabadajoz/que-puedes-hacer-tu/dona/" target="_blank" rel="noopener noreferrer">Donar a Cáritas Mérida-Badajoz</a></p>
+          <p><a class="hover:text-amber-300 underline" href="https://www2.cruzroja.es/colabora/donaciones" target="_blank" rel="noopener noreferrer">Cruz Roja Española</a></p>
+          <p><a class="hover:text-amber-300 underline" href="https://www.savethechildren.es/colabora/dona" target="_blank" rel="noopener noreferrer">Save the Children</a></p>
+          <p><a class="hover:text-amber-300 underline" href="https://www.bancodealimentos.es/donantes/particulares/haz-un-donativo/" target="_blank" rel="noopener noreferrer">Banco de Alimentos</a></p>
+          <p><a class="hover:text-amber-300 underline" href="https://www.fundacionvicenteferrer.org/es/colabora" target="_blank" rel="noopener noreferrer">Fundación Vicente Ferrer</a></p>
+        </div>
+      </details>
+    </div>
+  </footer>
+
+  <!-- Modal previo a imprimir -->
+  <div id="print-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5 fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-serif font-bold text-xl text-slate-900">Vista de Impresión / PDF</h3>
+        <button type="button" onclick="closePrintModal()" class="text-slate-400 hover:text-slate-700 p-1 font-bold">✕</button>
+      </div>
+      
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Título del examen impreso</label>
+          <input type="text" id="print-title-override" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Curso / Asignatura</label>
+          <input type="text" id="print-course-input" value="Lenguaje Musical · Nivel Elemental / Profesional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+
+      <div class="space-y-2.5 bg-paper p-4 rounded-xl border border-slate-200">
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" id="print-include-answers" checked class="w-4 h-4 accent-amber-600 rounded" />
+          <span class="text-sm font-medium text-slate-800">Incluir página final con hoja de respuestas (para el docente)</span>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" id="print-show-options" checked class="w-4 h-4 accent-amber-600 rounded" />
+          <span class="text-sm font-medium text-slate-800">Mostrar opciones tipo test (A, B, C, D) en cada pregunta</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="closePrintModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
+          Cancelar
+        </button>
+        <button type="button" onclick="executePrint()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center gap-2">
+          <span>Imprimir / Guardar PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MOTOR DE TEORÍA MUSICAL EXACTA (NOTAS, GRADOS, SEMITONOS Y ENARMONÍAS)
+    // =========================================================================
+
+    const NOTE_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+    const NOTE_NAMES_ES = {
+      'C': 'Do', 'D': 'Re', 'E': 'Mi', 'F': 'Fa', 'G': 'Sol', 'A': 'La', 'B': 'Si'
+    };
+    const NATURAL_SEMITONES = {
+      'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11
+    };
+
+    // Los 12 intervalos hasta la octava justa (incluyendo el tritono 4ª Aum / 5ª Dism)
+    const INTERVAL_CATALOG = [
+      { id: '2m', short: '2ª menor', name: '2ª menor', degree: 2, semitones: 1, defaultChecked: true },
+      { id: '2M', short: '2ª Mayor', name: '2ª Mayor', degree: 2, semitones: 2, defaultChecked: true },
+      { id: '3m', short: '3ª menor', name: '3ª menor', degree: 3, semitones: 3, defaultChecked: true },
+      { id: '3M', short: '3ª Mayor', name: '3ª Mayor', degree: 3, semitones: 4, defaultChecked: true },
+      { id: '4J', short: '4ª Justa', name: '4ª Justa', degree: 4, semitones: 5, defaultChecked: true },
+      { id: 'TT', short: '4ª Aum / 5ª Dism', name: '4ª Aumentada / 5ª Disminuida', degree: 4, semitones: 6, isTritone: true, defaultChecked: true },
+      { id: '5J', short: '5ª Justa', name: '5ª Justa', degree: 5, semitones: 7, defaultChecked: true },
+      { id: '6m', short: '6ª menor', name: '6ª menor', degree: 6, semitones: 8, defaultChecked: true },
+      { id: '6M', short: '6ª Mayor', name: '6ª Mayor', degree: 6, semitones: 9, defaultChecked: true },
+      { id: '7m', short: '7ª menor', name: '7ª menor', degree: 7, semitones: 10, defaultChecked: true },
+      { id: '7M', short: '7ª Mayor', name: '7ª Mayor', degree: 7, semitones: 11, defaultChecked: true },
+      { id: '8J', short: '8ª Justa', name: '8ª Justa', degree: 8, semitones: 12, defaultChecked: true }
+    ];
+
+    function noteToMidi(note) {
+      return (note.octave + 1) * 12 + NATURAL_SEMITONES[note.letter] + note.acc;
+    }
+
+    function getDiatonicStep(note) {
+      return note.octave * 7 + NOTE_LETTERS.indexOf(note.letter);
+    }
+
+    /**
+     * Calcula la segunda nota respetando estrictamente la ortografía diatónica del grado.
+     * Para el tritono (TT), elige aleatoriamente o según alteraciones entre 4ª Aumentada o 5ª Disminuida.
+     */
+    function computeIntervalTarget(rootNote, intervalObj, direction, forceDegree = null) {
+      const sign = direction === 'desc' ? -1 : 1;
+      let effectiveDegree = forceDegree || intervalObj.degree;
+
+      if (!forceDegree && intervalObj.isTritone) {
+        effectiveDegree = Math.random() < 0.5 ? 4 : 5;
+      }
+
+      const degreeOffset = (effectiveDegree - 1) * sign;
+      const rootStep = getDiatonicStep(rootNote);
+      const targetStep = rootStep + degreeOffset;
+
+      const targetOctave = Math.floor(targetStep / 7);
+      const targetLetterIdx = ((targetStep % 7) + 7) % 7;
+      const targetLetter = NOTE_LETTERS[targetLetterIdx];
+
+      const rootMidi = noteToMidi(rootNote);
+      const desiredMidi = rootMidi + (intervalObj.semitones * sign);
+      const naturalTargetMidi = (targetOctave + 1) * 12 + NATURAL_SEMITONES[targetLetter];
+      const requiredAcc = desiredMidi - naturalTargetMidi;
+
+      return {
+        note: {
+          letter: targetLetter,
+          acc: requiredAcc,
+          octave: targetOctave
+        },
+        actualDegree: effectiveDegree
+      };
+    }
+
+    function formatNoteNameES(note, includeOctave = false, showNatural = false) {
+      let accStr = '';
+      if (note.acc === 1) accStr = '♯';
+      else if (note.acc === 2) accStr = '𝄪';
+      else if (note.acc === -1) accStr = '♭';
+      else if (note.acc === -2) accStr = '𝄫';
+      else if (note.acc === 0 && showNatural) accStr = '♮';
+      return `${NOTE_NAMES_ES[note.letter]}${accStr}${includeOctave ? note.octave : ''}`;
+    }
+
+    function getDirectionLabel(dir) {
+      if (dir === 'asc') return 'Ascendente ↗';
+      if (dir === 'desc') return 'Descendente ↘';
+      return 'Armónico (Simultáneo)';
+    }
+
+    // =========================================================================
+    // 2. RENDERIZADOR SVG DE PENTAGRAMAS (renderStaffSVG)
+    // =========================================================================
+
+    function renderStaffSVG(question, options = {}) {
+      const width = options.width || 260;
+      const height = options.height || 142;
+      const showDirectionTag = options.showDirectionTag !== false;
+      const clef = question.clef;
+      const dir = question.direction;
+
+      const lineSpacing = 11;
+      const stepY = lineSpacing / 2; // 5.5px por grado
+      const topStaffY = 36;
+      const bottomStaffY = topStaffY + 4 * lineSpacing; // 80
+
+      // Clave de Sol: 1ª línea = E4 (step 30). Clave de Fa: 1ª línea = G2 (step 18).
+      const bottomLineStep = clef === 'treble' ? 30 : 18;
+      const topLineStep = bottomLineStep + 8;
+      const stepToY = (step) => bottomStaffY - (step - bottomLineStep) * stepY;
+
+      const step1 = getDiatonicStep(question.note1);
+      const step2 = getDiatonicStep(question.note2);
+      const y1 = stepToY(step1);
+      const y2 = stepToY(step2);
+
+      let x1 = 112;
+      let x2 = 178;
+
+      if (dir === 'harm') {
+        x1 = 138;
+        x2 = 138;
+        // Evitar colisión de cabezas en intervalos armónicos de 2ª (un grado de diferencia)
+        if (Math.abs(step2 - step1) === 1) {
+          if (step2 > step1) x2 = x1 + 14.5;
+          else x1 = x2 + 14.5;
+        }
+      }
+
+      const drawLedgerLines = (step, noteX) => {
+        let svg = '';
+        const halfW = 13;
+        if (step <= bottomLineStep - 2) {
+          for (let s = bottomLineStep - 2; s >= step; s -= 2) {
+            const ly = stepToY(s);
+            svg += `<line x1="${noteX - halfW}" y1="${ly}" x2="${noteX + halfW}" y2="${ly}" stroke="#1E293B" stroke-width="1.35" />`;
+          }
+        }
+        if (step >= topLineStep + 2) {
+          for (let s = topLineStep + 2; s <= step; s += 2) {
+            const ly = stepToY(s);
+            svg += `<line x1="${noteX - halfW}" y1="${ly}" x2="${noteX + halfW}" y2="${ly}" stroke="#1E293B" stroke-width="1.35" />`;
+          }
+        }
+        return svg;
+      };
+
+      const drawAccidental = (acc, noteX, noteY, extraOffsetX = 0) => {
+        if (!acc || acc === 0) return '';
+        const accX = noteX - 18 - extraOffsetX;
+        let symbol = '';
+        let dy = 4.5;
+        if (acc === 1) { symbol = '♯'; dy = 5; }
+        else if (acc === -1) { symbol = '♭'; dy = 4.5; }
+        else if (acc === 2) { symbol = '𝄪'; dy = 4; }
+        else if (acc === -2) { symbol = '𝄫'; dy = 4.5; }
+        return `<text x="${accX}" y="${noteY + dy}" font-family="serif" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="middle">${symbol}</text>`;
+      };
+
+      // Desplazamiento horizontal de alteraciones en intervalos armónicos cercanos para evitar solapamientos
+      let accOffset1 = 0;
+      let accOffset2 = 0;
+      if (dir === 'harm' && question.note1.acc !== 0 && question.note2.acc !== 0) {
+        if (Math.abs(step2 - step1) <= 4) {
+          if (step1 < step2) accOffset1 = 13;
+          else accOffset2 = 13;
+        }
+      }
+
+      const drawNoteHead = (cx, cy) => `
+        <g transform="translate(${cx}, ${cy})">
+          <ellipse cx="0" cy="0" rx="7.2" ry="5.1" transform="rotate(-16)" fill="#0F172A" />
+          <ellipse cx="0" cy="0" rx="3.7" ry="2.1" transform="rotate(22)" fill="#FAF9F5" />
+        </g>
+      `;
+
+      const clefSVG = clef === 'treble'
+        ? `<text x="22" y="${bottomStaffY - 3}" font-family="serif" font-size="63" fill="#0F172A">𝄞</text>`
+        : `<text x="22" y="${topStaffY + 34}" font-family="serif" font-size="50" fill="#0F172A">𝄢</text>`;
+
+      let staffLinesSVG = '';
+      for (let i = 0; i < 5; i++) {
+        const y = topStaffY + i * lineSpacing;
+        staffLinesSVG += `<line x1="16" y1="${y}" x2="${width - 16}" y2="${y}" stroke="#475569" stroke-width="1.2" />`;
+      }
+
+      const barLinesSVG = `
+        <line x1="16" y1="${topStaffY}" x2="16" y2="${bottomStaffY}" stroke="#0F172A" stroke-width="1.8" />
+        <line x1="${width - 21}" y1="${topStaffY}" x2="${width - 21}" y2="${bottomStaffY}" stroke="#0F172A" stroke-width="1.2" />
+        <line x1="${width - 16}" y1="${topStaffY}" x2="${width - 16}" y2="${bottomStaffY}" stroke="#0F172A" stroke-width="2.6" />
+      `;
+
+      const dirText = dir === 'asc' ? 'Ascendente ↗' : dir === 'desc' ? 'Descendente ↘' : 'Armónico';
+      const footerTagSVG = showDirectionTag
+        ? `<text x="${width / 2}" y="${height - 6}" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#64748B" text-anchor="middle">${dirText}</text>`
+        : '';
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto select-none" role="img" aria-label="Pentagrama musical">
+          ${staffLinesSVG}
+          ${barLinesSVG}
+          ${clefSVG}
+          ${drawLedgerLines(step1, x1)}
+          ${drawLedgerLines(step2, x2)}
+          ${drawAccidental(question.note1.acc, x1, y1, accOffset1)}
+          ${drawAccidental(question.note2.acc, x2, y2, accOffset2)}
+          ${drawNoteHead(x1, y1)}
+          ${drawNoteHead(x2, y2)}
+          ${footerTagSVG}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 3. SINTETIZADOR DE AUDIO (WEB AUDIO API)
+    // =========================================================================
+
+    let audioCtx = null;
+
+    function playMidiNote(midi, startTime, duration = 0.65) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        const subGain = audioCtx.createGain();
+
+        osc1.type = 'triangle';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+        subGain.gain.setValueAtTime(0.16, startTime);
+        osc2.connect(subGain);
+        osc1.connect(gainNode);
+        subGain.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        gainNode.gain.setValueAtTime(0.001, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.28, startTime + 0.03);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(startTime + duration + 0.05);
+        osc2.stop(startTime + duration + 0.05);
+      } catch (e) {
+        console.warn('Audio no disponible:', e);
+      }
+    }
+
+    function playQuestionAudio(question) {
+      if (!question) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime + 0.04;
+        const m1 = noteToMidi(question.note1);
+        const m2 = noteToMidi(question.note2);
+
+        if (question.direction === 'harm') {
+          playMidiNote(m1, now, 1.15);
+          playMidiNote(m2, now, 1.15);
+        } else {
+          playMidiNote(m1, now, 0.55);
+          playMidiNote(m2, now + 0.58, 0.78);
+        }
+      } catch (e) {
+        console.warn('Error al reproducir audio:', e);
+      }
+    }
+
+    // =========================================================================
+    // 4. ESTADO GLOBAL Y GENERACIÓN DE PREGUNTAS
+    // =========================================================================
+
+    let examQuestions = [];
+    let selectedIntervalIds = new Set(INTERVAL_CATALOG.map(i => i.id));
+    let examConfig = {
+      feedbackMode: 'immediate',
+      audioEnabled: true
+    };
+
+    let currentTestState = {
+      index: 0,
+      answers: [],
+      score: 0
+    };
+
+    // Notas base válidas para cada clave
+    const TREBLE_ROOTS = [
+      { letter: 'C', acc: 0, octave: 4 }, { letter: 'D', acc: 0, octave: 4 },
+      { letter: 'E', acc: 0, octave: 4 }, { letter: 'F', acc: 0, octave: 4 },
+      { letter: 'G', acc: 0, octave: 4 }, { letter: 'A', acc: 0, octave: 4 },
+      { letter: 'B', acc: 0, octave: 4 }, { letter: 'C', acc: 0, octave: 5 },
+      { letter: 'D', acc: 0, octave: 5 }, { letter: 'E', acc: 0, octave: 5 },
+      { letter: 'F', acc: 1, octave: 4 }, { letter: 'B', acc: -1, octave: 4 },
+      { letter: 'E', acc: -1, octave: 4 }, { letter: 'A', acc: -1, octave: 4 },
+      { letter: 'C', acc: 1, octave: 4 }, { letter: 'G', acc: 1, octave: 4 },
+      { letter: 'D', acc: -1, octave: 4 }, { letter: 'F', acc: -1, octave: 4 }
+    ];
+
+    const BASS_ROOTS = [
+      { letter: 'F', acc: 0, octave: 2 }, { letter: 'G', acc: 0, octave: 2 },
+      { letter: 'A', acc: 0, octave: 2 }, { letter: 'B', acc: 0, octave: 2 },
+      { letter: 'C', acc: 0, octave: 3 }, { letter: 'D', acc: 0, octave: 3 },
+      { letter: 'E', acc: 0, octave: 3 }, { letter: 'F', acc: 0, octave: 3 },
+      { letter: 'G', acc: 0, octave: 3 }, { letter: 'A', acc: 0, octave: 3 },
+      { letter: 'B', acc: -1, octave: 2 }, { letter: 'E', acc: -1, octave: 3 },
+      { letter: 'F', acc: 1, octave: 3 }, { letter: 'C', acc: 1, octave: 3 },
+      { letter: 'A', acc: -1, octave: 2 }, { letter: 'G', acc: 1, octave: 2 }
+    ];
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : 'bg-slate-900 text-white';
+      toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold fade-in pointer-events-auto`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s';
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+
+    function buildQuestionObject(clef, rootNote, intervalObj, direction, forceDegree = null) {
+      const computed = computeIntervalTarget(rootNote, intervalObj, direction, forceDegree);
+      const targetNote = computed.note;
+
+      // Distractores plausibles
+      const distractorsPool = INTERVAL_CATALOG.filter(item => item.id !== intervalObj.id);
+      distractorsPool.sort((a, b) => {
+        const diffA = Math.abs(a.semitones - intervalObj.semitones) + Math.random() * 2.5;
+        const diffB = Math.abs(b.semitones - intervalObj.semitones) + Math.random() * 2.5;
+        return diffA - diffB;
+      });
+
+      const chosenDistractors = distractorsPool.slice(0, 3);
+      const options = [intervalObj, ...chosenDistractors].sort(() => Math.random() - 0.5);
+
+      return {
+        id: 'q_' + Math.random().toString(36).substring(2, 10),
+        clef,
+        note1: { ...rootNote },
+        note2: targetNote,
+        interval: intervalObj,
+        actualDegree: computed.actualDegree,
+        direction,
+        options
+      };
+    }
+
+    function generateExamQuestions(silent = false) {
+      try {
+        const count = parseInt(document.getElementById('cfg-count').value, 10) || 10;
+        const clefCfg = document.getElementById('cfg-clef').value;
+        const dirCfg = document.getElementById('cfg-direction').value;
+        const accCfg = document.getElementById('cfg-accidentals').value;
+
+        if (selectedIntervalIds.size === 0) {
+          showToast('Selecciona al menos un intervalo permitido.', 'error');
+          return;
+        }
+
+        const selectedIntervals = INTERVAL_CATALOG.filter(item => selectedIntervalIds.has(item.id));
+        const maxAllowedAcc = accCfg === 'all' ? 2 : 1;
+
+        const newQuestions = [];
+        let attempts = 0;
+
+        while (newQuestions.length < count && attempts < 900) {
+          attempts++;
+          const clef = clefCfg === 'both'
+            ? (Math.random() < 0.5 ? 'treble' : 'bass')
+            : clefCfg;
+
+          const dir = dirCfg === 'mixed'
+            ? ['asc', 'desc', 'harm'][Math.floor(Math.random() * 3)]
+            : dirCfg === 'melodic'
+            ? ['asc', 'desc'][Math.floor(Math.random() * 2)]
+            : dirCfg;
+
+          const intervalObj = selectedIntervals[Math.floor(Math.random() * selectedIntervals.length)];
+
+          let rootsPool = clef === 'treble' ? TREBLE_ROOTS : BASS_ROOTS;
+          if (accCfg === 'natural') {
+            rootsPool = rootsPool.filter(n => n.acc === 0);
+          } else if (accCfg === 'basic') {
+            rootsPool = rootsPool.filter(n => Math.abs(n.acc) <= 1 && !(n.letter === 'F' && n.acc === -1));
+          }
+
+          const rootNote = rootsPool[Math.floor(Math.random() * rootsPool.length)];
+          const candidate = buildQuestionObject(clef, rootNote, intervalObj, dir);
+
+          const step2 = getDiatonicStep(candidate.note2);
+          const minStep = clef === 'treble' ? 26 : 14; // hasta 2 líneas adicionales inferiores
+          const maxStep = clef === 'treble' ? 42 : 30; // hasta 2 líneas adicionales superiores
+
+          if (Math.abs(candidate.note2.acc) <= maxAllowedAcc && step2 >= minStep && step2 <= maxStep) {
+            const prev = newQuestions[newQuestions.length - 1];
+            if (!prev || prev.interval.id !== candidate.interval.id || prev.note1.letter !== candidate.note1.letter) {
+              newQuestions.push(candidate);
+            }
+          }
+        }
+
+        if (newQuestions.length === 0) {
+          showToast('No se pudieron generar combinaciones con esos filtros. Amplía alteraciones o intervalos.', 'error');
+          return;
+        }
+
+        examQuestions = newQuestions;
+        renderCreatorQuestionsList();
+
+        if (!silent) {
+          showToast(`Examen generado con ${examQuestions.length} preguntas.`, 'success');
+        }
+      } catch (err) {
+        console.error('Error generando examen:', err);
+        showToast('Ocurrió un error al generar el examen.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 5. INTERFAZ DEL CREADOR (CHIPS, CONSTRUCTOR MANUAL Y LISTA DE PREGUNTAS)
+    // =========================================================================
+
+    function initCreatorUI() {
+      renderIntervalChips();
+      populateManualIntervalSelect();
+      populateManualRoots();
+      updateManualPreview();
+    }
+
+    function renderIntervalChips() {
+      const grid = document.getElementById('intervals-chips-grid');
+      if (!grid) return;
+
+      grid.innerHTML = INTERVAL_CATALOG.map(item => {
+        const active = selectedIntervalIds.has(item.id);
+        const cls = active
+          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+          : 'bg-paper text-slate-600 border-slate-200 hover:border-slate-300';
+        return `
+          <button type="button" onclick="toggleIntervalChip('${item.id}')"
+            class="px-2.5 py-2 rounded-xl border text-xs font-semibold transition text-left flex items-center justify-between gap-1 ${cls}">
+            <span class="truncate">${item.short}</span>
+            <span class="text-[10px] ${active ? 'text-amber-400' : 'text-slate-300'}">${active ? '✓' : '+'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleIntervalChip(id) {
+      if (selectedIntervalIds.has(id)) {
+        selectedIntervalIds.delete(id);
+      } else {
+        selectedIntervalIds.add(id);
+      }
+      renderIntervalChips();
+    }
+
+    function selectAllIntervals(selectAll) {
+      if (selectAll) {
+        selectedIntervalIds = new Set(INTERVAL_CATALOG.map(i => i.id));
+      } else {
+        selectedIntervalIds.clear();
+      }
+      renderIntervalChips();
+    }
+
+    function populateManualIntervalSelect() {
+      const sel = document.getElementById('man-interval');
+      if (!sel) return;
+      sel.innerHTML = INTERVAL_CATALOG.map(item =>
+        `<option value="${item.id}" ${item.id === '3M' ? 'selected' : ''}>${item.name}</option>`
+      ).join('');
+    }
+
+    function populateManualRoots() {
+      const clef = document.getElementById('man-clef').value;
+      const sel = document.getElementById('man-root');
+      if (!sel) return;
+
+      // Rango desde Do3 hasta Sol5 según clave
+      const octaves = clef === 'treble' ? [4, 5] : [2, 3];
+      const accOptions = [
+        { acc: 0, label: '' },
+        { acc: 1, label: '♯' },
+        { acc: -1, label: '♭' }
+      ];
+
+      let optionsHtml = '';
+      octaves.forEach(oct => {
+        NOTE_LETTERS.forEach(letter => {
+          // Limitar extremos extremos para mantener legibilidad
+          if (clef === 'treble' && oct === 5 && (letter === 'A' || letter === 'B')) return;
+          if (clef === 'bass' && oct === 2 && (letter === 'C' || letter === 'D')) return;
+
+          accOptions.forEach(a => {
+            const val = `${letter}|${a.acc}|${oct}`;
+            const text = `${NOTE_NAMES_ES[letter]}${a.label}${oct}`;
+            const isDefault = (clef === 'treble' && letter === 'D' && a.acc === 0 && oct === 4) ||
+                              (clef === 'bass' && letter === 'F' && a.acc === 0 && oct === 3);
+            optionsHtml += `<option value="${val}" ${isDefault ? 'selected' : ''}>${text}</option>`;
+          });
+        });
+      });
+
+      sel.innerHTML = optionsHtml;
+    }
+
+    function getManualQuestionCandidate() {
+      const clef = document.getElementById('man-clef').value;
+      const rootVal = document.getElementById('man-root').value;
+      const intervalId = document.getElementById('man-interval').value;
+      const direction = document.getElementById('man-direction').value;
+
+      const [letter, accStr, octStr] = rootVal.split('|');
+      const rootNote = {
+        letter,
+        acc: parseInt(accStr, 10),
+        octave: parseInt(octStr, 10)
+      };
+
+      const intervalObj = INTERVAL_CATALOG.find(i => i.id === intervalId) || INTERVAL_CATALOG[3];
+      // Para tritono en modo manual, usar grado 4 por defecto (4ª Aumentada)
+      return buildQuestionObject(clef, rootNote, intervalObj, direction, intervalObj.isTritone ? 4 : null);
+    }
+
+    function updateManualPreview() {
+      try {
+        const q = getManualQuestionCandidate();
+        const previewEl = document.getElementById('manual-svg-preview');
+        const labelEl = document.getElementById('manual-notes-label');
+        if (previewEl) {
+          previewEl.innerHTML = renderStaffSVG(q, { width: 250, height: 132, showDirectionTag: false });
+        }
+        if (labelEl) {
+          const n1 = formatNoteNameES(q.note1, true);
+          const n2 = formatNoteNameES(q.note2, true);
+          labelEl.textContent = `${n1} → ${n2} · ${q.interval.name} (${q.interval.semitones} st)`;
+        }
+      } catch (e) {
+        console.warn('Error en vista previa manual:', e);
+      }
+    }
+
+    function playManualPreviewAudio() {
+      const q = getManualQuestionCandidate();
+      playQuestionAudio(q);
+    }
+
+    function addManualQuestion() {
+      const q = getManualQuestionCandidate();
+      if (Math.abs(q.note2.acc) > 2) {
+        showToast('Esa combinación genera más de doble alteración. Elige otra nota base.', 'error');
+        return;
+      }
+      examQuestions.push(q);
+      renderCreatorQuestionsList();
+      showToast('Pregunta añadida al examen.', 'success');
+    }
+
+    function renderCreatorQuestionsList() {
+      const container = document.getElementById('questions-list-container');
+      const countEl = document.getElementById('list-count');
+      const badgeEl = document.getElementById('badge-count');
+
+      if (countEl) countEl.textContent = examQuestions.length;
+      if (badgeEl) badgeEl.textContent = examQuestions.length;
+
+      if (!container) return;
+
+      if (examQuestions.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 bg-paper rounded-2xl border border-dashed border-slate-300">
+            <p class="font-serif text-lg font-bold text-slate-700">El examen está vacío</p>
+            <p class="text-xs text-slate-500 mt-1">Usa el Generador Automático o el Constructor Manual para añadir preguntas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = examQuestions.map((q, idx) => {
+        const clefLabel = q.clef === 'treble' ? 'Clave de Sol' : 'Clave de Fa';
+        return `
+          <div class="bg-paper/70 hover:bg-paper rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row items-center gap-4 transition">
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+              <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              <div class="w-44 shrink-0 bg-white rounded-lg border border-slate-200 p-1">
+                ${renderStaffSVG(q, { width: 220, height: 118, showDirectionTag: false })}
+              </div>
+            </div>
+
+            <div class="flex-1 min-w-0 w-full text-left">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-bold text-xs">
+                  ${q.interval.name}
+                </span>
+                <span class="text-xs font-semibold text-slate-500">
+                  ${getDirectionLabel(q.direction)}
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1.5">
+                Notas: <strong class="text-slate-800">${formatNoteNameES(q.note1)} → ${formatNoteNameES(q.note2)}</strong> · ${clefLabel}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+              <button type="button" onclick="playQuestionByIndex(${idx})" title="Escuchar intervalo" class="p-2 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 text-amber-700 transition">
+                🔊
+              </button>
+              <button type="button" onclick="moveQuestion(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir" class="p-2 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-35 border border-slate-200 text-slate-700 text-xs font-bold transition">
+                ↑
+              </button>
+              <button type="button" onclick="moveQuestion(${idx}, 1)" ${idx === examQuestions.length - 1 ? 'disabled' : ''} title="Bajar" class="p-2 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-35 border border-slate-200 text-slate-700 text-xs font-bold transition">
+                ↓
+              </button>
+              <button type="button" onclick="removeQuestion(${idx})" title="Eliminar" class="p-2 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-rose-600 text-xs font-bold transition">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function playQuestionByIndex(idx) {
+      if (examQuestions[idx]) {
+        playQuestionAudio(examQuestions[idx]);
+      }
+    }
+
+    function moveQuestion(idx, delta) {
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= examQuestions.length) return;
+      const temp = examQuestions[idx];
+      examQuestions[idx] = examQuestions[targetIdx];
+      examQuestions[targetIdx] = temp;
+      renderCreatorQuestionsList();
+    }
+
+    function removeQuestion(idx) {
+      examQuestions.splice(idx, 1);
+      renderCreatorQuestionsList();
+    }
+
+    function clearAllQuestions() {
+      examQuestions = [];
+      renderCreatorQuestionsList();
+      showToast('Lista de preguntas vaciada.');
+    }
+
+    // =========================================================================
+    // 6. NAVEGACIÓN DE MODOS Y MODO REALIZAR TEST INTERACTIVO
+    // =========================================================================
+
+    function switchMode(mode) {
+      stopBoardTimer();
+
+      const creatorView = document.getElementById('view-creator');
+      const examView = document.getElementById('view-exam');
+      const boardView = document.getElementById('view-board');
+
+      const tabCreator = document.getElementById('tab-creator');
+      const tabExam = document.getElementById('tab-exam');
+      const tabBoard = document.getElementById('tab-board');
+
+      const activeClass = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-amber-500 text-slate-950 shadow-sm whitespace-nowrap';
+      const inactiveClass = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white whitespace-nowrap';
+
+      creatorView.classList.add('hidden');
+      examView.classList.add('hidden');
+      boardView.classList.add('hidden');
+
+      tabCreator.className = inactiveClass;
+      tabExam.className = inactiveClass;
+      tabBoard.className = inactiveClass;
+
+      if (mode === 'creator') {
+        creatorView.classList.remove('hidden');
+        tabCreator.className = activeClass;
+      } else if (mode === 'exam') {
+        if (examQuestions.length === 0) {
+          showToast('Genera o añade al menos una pregunta antes de iniciar el test.', 'error');
+          creatorView.classList.remove('hidden');
+          tabCreator.className = activeClass;
+          return;
+        }
+        examView.classList.remove('hidden');
+        tabExam.className = activeClass;
+        initExamSession();
+      } else if (mode === 'board') {
+        if (examQuestions.length === 0) {
+          showToast('Genera o añade al menos una pregunta antes de proyectar.', 'error');
+          creatorView.classList.remove('hidden');
+          tabCreator.className = activeClass;
+          return;
+        }
+        boardView.classList.remove('hidden');
+        tabBoard.className = activeClass;
+        openBoardSetup();
+      }
+    }
+
+    function initExamSession() {
+      examConfig.feedbackMode = document.getElementById('cfg-feedback').value;
+      examConfig.audioEnabled = document.getElementById('cfg-audio').value === 'enabled';
+
+      currentTestState = {
+        index: 0,
+        answers: new Array(examQuestions.length).fill(null),
+        score: 0
+      };
+
+      document.getElementById('exam-active-card').classList.remove('hidden');
+      document.getElementById('exam-results-card').classList.add('hidden');
+      renderCurrentExamQuestion();
+    }
+
+    function renderCurrentExamQuestion() {
+      const idx = currentTestState.index;
+      const total = examQuestions.length;
+      const q = examQuestions[idx];
+      const existingAnswer = currentTestState.answers[idx];
+
+      document.getElementById('exam-q-current').textContent = idx + 1;
+      document.getElementById('exam-q-total').textContent = total;
+      const pct = Math.round(((idx + 1) / total) * 100);
+      document.getElementById('exam-progress-bar').style.width = `${pct}%`;
+
+      const liveScoreEl = document.getElementById('exam-score-live');
+      if (examConfig.feedbackMode === 'immediate') {
+        liveScoreEl.classList.remove('hidden');
+        liveScoreEl.textContent = `Aciertos: ${currentTestState.score}`;
+      } else {
+        liveScoreEl.classList.add('hidden');
+      }
+
+      document.getElementById('exam-q-dir-badge').textContent = getDirectionLabel(q.direction);
+      document.getElementById('exam-svg-stage').innerHTML = renderStaffSVG(q, { width: 320, height: 155 });
+
+      const audioControls = document.getElementById('exam-audio-controls');
+      if (examConfig.audioEnabled) audioControls.classList.remove('hidden');
+      else audioControls.classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optionsGrid = document.getElementById('exam-options-grid');
+
+      optionsGrid.innerHTML = q.options.map((opt, oIdx) => {
+        let btnStyle = 'border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50/40 text-slate-800';
+        let badgeStyle = 'bg-slate-100 text-slate-600';
+
+        if (existingAnswer) {
+          if (examConfig.feedbackMode === 'immediate') {
+            if (opt.id === q.interval.id) {
+              btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-500/20';
+              badgeStyle = 'bg-emerald-600 text-white';
+            } else if (opt.id === existingAnswer.selectedId && !existingAnswer.isCorrect) {
+              btnStyle = 'border-rose-500 bg-rose-50 text-rose-950';
+              badgeStyle = 'bg-rose-600 text-white';
+            } else {
+              btnStyle = 'border-slate-200 bg-slate-50 text-slate-400 opacity-70';
+            }
+          } else {
+            if (opt.id === existingAnswer.selectedId) {
+              btnStyle = 'border-slate-900 bg-slate-900 text-white';
+              badgeStyle = 'bg-amber-400 text-slate-950';
+            }
+          }
+        }
+
+        const disabledAttr = (existingAnswer && examConfig.feedbackMode === 'immediate') ? 'disabled' : '';
+
+        return `
+          <button type="button" onclick="selectExamOption('${opt.id}')" ${disabledAttr}
+            class="p-4 rounded-xl border-2 text-left transition-all flex items-center gap-3.5 font-semibold ${btnStyle}">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 ${badgeStyle}">
+              ${letters[oIdx]}
+            </span>
+            <span class="text-sm sm:text-base">${opt.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const feedbackBox = document.getElementById('exam-feedback-box');
+      if (existingAnswer && examConfig.feedbackMode === 'immediate') {
+        feedbackBox.classList.remove('hidden');
+        if (existingAnswer.isCorrect) {
+          feedbackBox.className = 'rounded-xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm fade-in';
+          document.getElementById('exam-feedback-icon').textContent = '✅';
+          document.getElementById('exam-feedback-title').textContent = '¡Correcto!';
+          document.getElementById('exam-feedback-detail').textContent =
+            `De ${formatNoteNameES(q.note1)} a ${formatNoteNameES(q.note2)} hay exactamente ${q.interval.semitones} semitonos (${q.interval.name}).`;
+        } else {
+          feedbackBox.className = 'rounded-xl p-4 border border-rose-200 bg-rose-50 text-rose-900 text-sm fade-in';
+          document.getElementById('exam-feedback-icon').textContent = '❌';
+          document.getElementById('exam-feedback-title').textContent = `Incorrecto. La respuesta correcta es ${q.interval.name}.`;
+          document.getElementById('exam-feedback-detail').textContent =
+            `Las notas escritas son ${formatNoteNameES(q.note1)} y ${formatNoteNameES(q.note2)} (${q.interval.semitones} semitonos).`;
+        }
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      document.getElementById('exam-prev-btn').disabled = idx === 0;
+      const nextBtn = document.getElementById('exam-next-btn');
+      nextBtn.disabled = !existingAnswer;
+      nextBtn.textContent = idx === total - 1 ? 'Finalizar y ver resultados →' : 'Siguiente pregunta →';
+    }
+
+    function selectExamOption(optionId) {
+      const idx = currentTestState.index;
+      const q = examQuestions[idx];
+
+      if (examConfig.feedbackMode === 'immediate' && currentTestState.answers[idx]) {
+        return;
+      }
+
+      const isCorrect = optionId === q.interval.id;
+      currentTestState.answers[idx] = {
+        selectedId: optionId,
+        isCorrect
+      };
+
+      currentTestState.score = currentTestState.answers.filter(a => a && a.isCorrect).length;
+      renderCurrentExamQuestion();
+    }
+
+    function playCurrentExamInterval() {
+      playQuestionAudio(examQuestions[currentTestState.index]);
+    }
+
+    function prevExamQuestion() {
+      if (currentTestState.index > 0) {
+        currentTestState.index--;
+        renderCurrentExamQuestion();
+      }
+    }
+
+    function nextExamQuestion() {
+      if (currentTestState.index < examQuestions.length - 1) {
+        currentTestState.index++;
+        renderCurrentExamQuestion();
+      } else {
+        showExamResults();
+      }
+    }
+
+    function showExamResults() {
+      document.getElementById('exam-active-card').classList.add('hidden');
+      document.getElementById('exam-results-card').classList.remove('hidden');
+
+      const total = examQuestions.length;
+      const score = currentTestState.score;
+      const pct = Math.round((score / total) * 100);
+      const grade10 = ((score / total) * 10).toFixed(1);
+
+      document.getElementById('res-score').textContent = `${score}/${total}`;
+      document.getElementById('res-grade10').textContent = grade10;
+
+      let grade = 'Insuficiente';
+      let trophy = '📘';
+      let msg = 'Repasa la distancia en grados y semitonos en el pentagrama e inténtalo de nuevo.';
+      if (pct >= 90) { grade = 'Sobresaliente'; trophy = '🏆'; msg = '¡Dominio excepcional de la lectura e identificación de intervalos!'; }
+      else if (pct >= 70) { grade = 'Notable'; trophy = '🎖️'; msg = '¡Muy buen trabajo! Tienes una base sólida de teoría musical.'; }
+      else if (pct >= 50) { grade = 'Aprobado'; trophy = '👍'; msg = 'Has superado el examen, aunque aún puedes afinar algunos intervalos.'; }
+
+      document.getElementById('res-grade').textContent = grade;
+      document.getElementById('result-trophy').textContent = trophy;
+      document.getElementById('result-message').textContent = msg;
+
+      const breakdown = document.getElementById('results-breakdown-list');
+      breakdown.innerHTML = examQuestions.map((q, idx) => {
+        const ans = currentTestState.answers[idx];
+        const userOpt = ans ? INTERVAL_CATALOG.find(i => i.id === ans.selectedId) : null;
+        const isCorrect = ans && ans.isCorrect;
+        const borderClass = isCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30';
+
+        return `
+          <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border ${borderClass}">
+            <div class="w-44 shrink-0 bg-white rounded-lg border border-slate-200 p-1">
+              ${renderStaffSVG(q, { width: 220, height: 118, showDirectionTag: false })}
+            </div>
+            <div class="flex-1 text-sm space-y-1 w-full">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900">Pregunta ${idx + 1} · ${formatNoteNameES(q.note1)} → ${formatNoteNameES(q.note2)}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  ${isCorrect ? 'Correcta' : 'Incorrecta'}
+                </span>
+              </div>
+              <p class="text-slate-600 text-xs">
+                Tu respuesta: <strong class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${userOpt ? userOpt.name : 'Sin responder'}</strong>
+              </p>
+              ${!isCorrect ? `<p class="text-slate-700 text-xs">Respuesta correcta: <strong class="text-emerald-700">${q.interval.name}</strong></p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function restartCurrentExam() {
+      initExamSession();
+    }
+
+    function generateAndStartNewExam() {
+      generateExamQuestions(true);
+      initExamSession();
+    }
+
+    // =========================================================================
+    // 7. MODO PIZARRA / PROYECCIÓN EN AULA CON TEMPORIZADOR
+    // =========================================================================
+
+    let boardState = {
+      index: 0,
+      secondsPerQuestion: 20,
+      remainingMs: 20000,
+      totalMs: 20000,
+      isPaused: false,
+      isRevealing: false,
+      revealSolution: false,
+      advanceMode: 'direct',
+      autoAudio: true,
+      chimeAlert: true,
+      timerInterval: null,
+      lastTickTime: null,
+      lastBeepSecond: null
+    };
+
+    function toggleCustomBoardTime() {
+      const preset = document.getElementById('board-time-preset').value;
+      const customWrap = document.getElementById('board-custom-time-wrap');
+      if (preset === 'custom') customWrap.classList.remove('hidden');
+      else customWrap.classList.add('hidden');
+    }
+
+    function openBoardSetup() {
+      stopBoardTimer();
+      document.getElementById('board-setup-qcount').textContent = examQuestions.length;
+      document.getElementById('board-setup-card').classList.remove('hidden');
+      document.getElementById('board-stage-card').classList.add('hidden');
+      document.getElementById('board-summary-card').classList.add('hidden');
+    }
+
+    function exitBoardToSetup() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      openBoardSetup();
+    }
+
+    function toggleBoardFullscreen() {
+      const stageEl = document.getElementById('view-board');
+      if (!document.fullscreenElement) {
+        stageEl.requestFullscreen().catch(() => {
+          showToast('Tu navegador no permite pantalla completa automática.');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function playBoardChime(type = 'tick') {
+      if (!boardState.chimeAlert) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+
+        if (type === 'next') {
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else {
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+      } catch (e) {}
+    }
+
+    function startBoardSession() {
+      const preset = document.getElementById('board-time-preset').value;
+      let secs = 20;
+      if (preset === 'custom') {
+        secs = Math.max(3, Math.min(600, parseInt(document.getElementById('board-custom-seconds').value || '20', 10)));
+      } else {
+        secs = parseInt(preset, 10);
+      }
+
+      boardState.secondsPerQuestion = secs;
+      boardState.advanceMode = document.getElementById('board-advance-mode').value;
+      boardState.autoAudio = document.getElementById('board-auto-audio').checked;
+      boardState.chimeAlert = document.getElementById('board-chime-alert').checked;
+      boardState.index = 0;
+
+      document.getElementById('board-setup-card').classList.add('hidden');
+      document.getElementById('board-summary-card').classList.add('hidden');
+      document.getElementById('board-stage-card').classList.remove('hidden');
+
+      loadBoardQuestion(0);
+    }
+
+    function loadBoardQuestion(idx) {
+      stopBoardTimer();
+      boardState.index = idx;
+      boardState.totalMs = boardState.secondsPerQuestion * 1000;
+      boardState.remainingMs = boardState.totalMs;
+      boardState.isPaused = false;
+      boardState.isRevealing = false;
+      boardState.revealSolution = false;
+      boardState.lastBeepSecond = null;
+
+      renderBoardQuestionUI();
+
+      if (boardState.autoAudio) {
+        setTimeout(() => playCurrentBoardAudio(), 250);
+      }
+
+      startBoardTimerLoop();
+    }
+
+    function renderBoardQuestionUI() {
+      const idx = boardState.index;
+      const total = examQuestions.length;
+      const q = examQuestions[idx];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById('board-q-num').textContent = idx + 1;
+      document.getElementById('board-q-total').textContent = total;
+      document.getElementById('board-dir-badge').textContent = getDirectionLabel(q.direction);
+
+      const pausedBadge = document.getElementById('board-paused-badge');
+      const pauseBtn = document.getElementById('board-pause-btn');
+      if (boardState.isPaused) {
+        pausedBadge.classList.remove('hidden');
+        pauseBtn.innerHTML = '<span>▶ Reanudar</span>';
+        pauseBtn.className = 'px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm shadow-sm transition flex items-center gap-1.5';
+      } else {
+        pausedBadge.classList.add('hidden');
+        pauseBtn.innerHTML = '<span>⏸ Pausar</span>';
+        pauseBtn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm shadow-sm transition flex items-center gap-1.5';
+      }
+
+      document.getElementById('board-svg-stage').innerHTML = renderStaffSVG(q, { width: 380, height: 175 });
+
+      const revealBanner = document.getElementById('board-reveal-banner');
+      const solBtn = document.getElementById('board-toggle-sol-btn');
+      if (boardState.revealSolution) {
+        revealBanner.classList.remove('hidden');
+        document.getElementById('board-reveal-text').textContent =
+          `${q.interval.name} (${formatNoteNameES(q.note1)} → ${formatNoteNameES(q.note2)})`;
+        solBtn.textContent = '🙈 Ocultar Solución';
+      } else {
+        revealBanner.classList.add('hidden');
+        solBtn.textContent = '👁 Revelar Solución';
+      }
+
+      const optionsGrid = document.getElementById('board-options-grid');
+      optionsGrid.innerHTML = q.options.map((opt, oIdx) => {
+        const isCorrect = opt.id === q.interval.id;
+        let cardStyle = 'border-slate-300 bg-white text-slate-900';
+        let badgeStyle = 'bg-slate-900 text-amber-400';
+
+        if (boardState.revealSolution) {
+          if (isCorrect) {
+            cardStyle = 'border-emerald-600 bg-emerald-50 text-emerald-950 ring-4 ring-emerald-500/20';
+            badgeStyle = 'bg-emerald-600 text-white';
+          } else {
+            cardStyle = 'border-slate-200 bg-slate-50 text-slate-400 opacity-60';
+            badgeStyle = 'bg-slate-200 text-slate-500';
+          }
+        }
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border-2 flex items-center gap-4 shadow-sm transition-all ${cardStyle}">
+            <span class="w-11 h-11 rounded-xl flex items-center justify-center text-xl font-extrabold shrink-0 ${badgeStyle}">
+              ${letters[oIdx]}
+            </span>
+            <span class="text-xl sm:text-2xl font-bold tracking-tight">${opt.name}</span>
+          </div>
+        `;
+      }).join('');
+
+      updateBoardTimerVisuals();
+    }
+
+    function updateBoardTimerVisuals() {
+      const secsLeft = Math.max(0, Math.ceil(boardState.remainingMs / 1000));
+      const mins = Math.floor(secsLeft / 60);
+      const remSecs = secsLeft % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(remSecs).padStart(2, '0')}`;
+
+      const displayEl = document.getElementById('board-timer-display');
+      const boxEl = document.getElementById('board-timer-box');
+      const barEl = document.getElementById('board-progress-bar');
+
+      displayEl.textContent = formatted;
+      const pct = Math.max(0, Math.min(100, (boardState.remainingMs / boardState.totalMs) * 100));
+      barEl.style.width = `${pct}%`;
+
+      if (boardState.isRevealing) {
+        barEl.className = 'bg-sky-400 h-full transition-all duration-150 ease-linear';
+        boxEl.className = 'flex items-center gap-2.5 px-4 py-1.5 rounded-2xl bg-sky-950 border-2 border-sky-500 transition-colors';
+      } else if (secsLeft <= 3 && !boardState.isPaused) {
+        barEl.className = 'bg-rose-500 h-full transition-all duration-150 ease-linear';
+        boxEl.className = 'flex items-center gap-2.5 px-4 py-1.5 rounded-2xl bg-rose-950 border-2 border-rose-500 transition-colors';
+      } else if (secsLeft <= 7 && !boardState.isPaused) {
+        barEl.className = 'bg-amber-400 h-full transition-all duration-150 ease-linear';
+        boxEl.className = 'flex items-center gap-2.5 px-4 py-1.5 rounded-2xl bg-slate-900 border-2 border-amber-500 transition-colors';
+      } else {
+        barEl.className = 'bg-emerald-400 h-full transition-all duration-150 ease-linear';
+        boxEl.className = 'flex items-center gap-2.5 px-4 py-1.5 rounded-2xl bg-slate-900 border-2 border-slate-700 transition-colors';
+      }
+    }
+
+    function startBoardTimerLoop() {
+      stopBoardTimer();
+      boardState.lastTickTime = performance.now();
+
+      boardState.timerInterval = setInterval(() => {
+        if (boardState.isPaused) {
+          boardState.lastTickTime = performance.now();
+          return;
+        }
+
+        const now = performance.now();
+        const delta = now - boardState.lastTickTime;
+        boardState.lastTickTime = now;
+        boardState.remainingMs -= delta;
+
+        const secsLeft = Math.ceil(boardState.remainingMs / 1000);
+        if (!boardState.isRevealing && secsLeft <= 3 && secsLeft >= 1 && boardState.lastBeepSecond !== secsLeft) {
+          boardState.lastBeepSecond = secsLeft;
+          playBoardChime('tick');
+        }
+
+        if (boardState.remainingMs <= 0) {
+          boardState.remainingMs = 0;
+          updateBoardTimerVisuals();
+          handleBoardTimeExpired();
+        } else {
+          updateBoardTimerVisuals();
+        }
+      }, 100);
+    }
+
+    function stopBoardTimer() {
+      if (boardState.timerInterval) {
+        clearInterval(boardState.timerInterval);
+        boardState.timerInterval = null;
+      }
+    }
+
+    function handleBoardTimeExpired() {
+      stopBoardTimer();
+
+      if (boardState.advanceMode === 'pause') {
+        boardState.isPaused = true;
+        playBoardChime('next');
+        renderBoardQuestionUI();
+        showToast('Tiempo agotado. Pulsa "Siguiente" para avanzar.');
+        return;
+      }
+
+      if (boardState.advanceMode === 'reveal3' && !boardState.isRevealing) {
+        boardState.isRevealing = true;
+        boardState.revealSolution = true;
+        boardState.totalMs = 3000;
+        boardState.remainingMs = 3000;
+        playBoardChime('next');
+        renderBoardQuestionUI();
+        startBoardTimerLoop();
+        return;
+      }
+
+      playBoardChime('next');
+      boardNextQuestion();
+    }
+
+    function toggleBoardPause() {
+      boardState.isPaused = !boardState.isPaused;
+      boardState.lastTickTime = performance.now();
+      renderBoardQuestionUI();
+    }
+
+    function toggleBoardSolution() {
+      boardState.revealSolution = !boardState.revealSolution;
+      renderBoardQuestionUI();
+    }
+
+    function playCurrentBoardAudio() {
+      const q = examQuestions[boardState.index];
+      if (q) playQuestionAudio(q);
+    }
+
+    function boardPrevQuestion() {
+      if (boardState.index > 0) {
+        loadBoardQuestion(boardState.index - 1);
+      }
+    }
+
+    function boardNextQuestion() {
+      if (boardState.index < examQuestions.length - 1) {
+        loadBoardQuestion(boardState.index + 1);
+      } else {
+        showBoardSummary();
+      }
+    }
+
+    function showBoardSummary() {
+      stopBoardTimer();
+      document.getElementById('board-stage-card').classList.add('hidden');
+      document.getElementById('board-summary-card').classList.remove('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const grid = document.getElementById('board-summary-grid');
+
+      grid.innerHTML = examQuestions.map((q, idx) => {
+        const correctIdx = q.options.findIndex(o => o.id === q.interval.id);
+        return `
+          <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 flex items-center gap-4 shadow-sm">
+            <span class="w-9 h-9 rounded-xl bg-slate-900 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <div class="w-44 shrink-0 bg-paper rounded-xl border border-slate-200 p-1">
+              ${renderStaffSVG(q, { width: 220, height: 118, showDirectionTag: false })}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-extrabold text-sm">
+                <span>${letters[correctIdx]}) ${q.interval.name}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1.5">
+                ${formatNoteNameES(q.note1)} → ${formatNoteNameES(q.note2)} · ${getDirectionLabel(q.direction)}
+              </p>
+            </div>
+            <button type="button" onclick="playQuestionByIndex(${idx})" title="Escuchar intervalo" class="p-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition shrink-0">
+              🔊
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. VISTA DE IMPRESIÓN / PDF
+    // =========================================================================
+
+    function openPrintModal() {
+      if (examQuestions.length === 0) {
+        showToast('Añade preguntas al examen antes de imprimir.', 'error');
+        return;
+      }
+      document.getElementById('print-title-override').value =
+        document.getElementById('exam-title-input').value || 'Examen de Intervalos Musicales';
+      document.getElementById('print-modal').classList.remove('hidden');
+    }
+
+    function closePrintModal() {
+      document.getElementById('print-modal').classList.add('hidden');
+    }
+
+    function executePrint() {
+      const title = document.getElementById('print-title-override').value || 'Examen de Intervalos Musicales';
+      const course = document.getElementById('print-course-input').value || '';
+      const includeAnswers = document.getElementById('print-include-answers').checked;
+      const showOptions = document.getElementById('print-show-options').checked;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      let html = `
+        <div class="p-4 max-w-4xl mx-auto">
+          <div class="border-b-2 border-slate-900 pb-4 mb-6">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h1 class="font-serif text-2xl font-bold text-slate-900">${title}</h1>
+                ${course ? `<p class="text-xs font-semibold text-slate-600 mt-1">${course}</p>` : ''}
+              </div>
+              <div class="text-right text-xs text-slate-600 shrink-0">
+                <p>Preguntas: <strong>${examQuestions.length}</strong></p>
+                <p class="mt-1">Calificación: ______ / 10</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 mt-4 pt-3 border-t border-slate-300 text-xs">
+              <div class="col-span-2"><strong>Alumno/a:</strong> _____________________________________________</div>
+              <div><strong>Fecha:</strong> ____ / ____ / 202__</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            ${examQuestions.map((q, idx) => `
+              <div class="exam-card-print rounded-xl p-3 border border-slate-300">
+                <div class="flex items-center justify-between text-xs font-bold mb-1">
+                  <span>${idx + 1}. Clasifica el intervalo (${q.direction === 'asc' ? 'Ascendente' : q.direction === 'desc' ? 'Descendente' : 'Armónico'}):</span>
+                </div>
+                <div class="w-48 mx-auto my-1">
+                  ${renderStaffSVG(q, { width: 230, height: 118, showDirectionTag: false })}
+                </div>
+                ${showOptions ? `
+                  <div class="grid grid-cols-2 gap-1.5 mt-2 text-xs">
+                    ${q.options.map((opt, oIdx) => `
+                      <div class="flex items-center gap-1.5">
+                        <span class="inline-block w-3.5 h-3.5 border border-slate-700 rounded-sm shrink-0"></span>
+                        <span><strong>${letters[oIdx]})</strong> ${opt.name}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `
+                  <div class="mt-3 pt-2 border-t border-dashed border-slate-300 text-xs text-slate-600">
+                    Respuesta: ___________________________
+                  </div>
+                `}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      if (includeAnswers) {
+        html += `
+          <div class="print-page-break p-4 max-w-4xl mx-auto">
+            <div class="border-b-2 border-slate-900 pb-3 mb-5">
+              <h2 class="font-serif text-xl font-bold text-slate-900">Hoja de Respuestas · ${title}</h2>
+              <p class="text-xs text-slate-500">Clave de corrección para el docente</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              ${examQuestions.map((q, idx) => {
+                const correctIdx = q.options.findIndex(o => o.id === q.interval.id);
+                return `
+                  <div class="p-2.5 border border-slate-300 rounded-lg">
+                    <span class="font-bold">${idx + 1}.</span>
+                    <strong>${showOptions ? letters[correctIdx] + ') ' : ''}${q.interval.name}</strong>
+                    <span class="text-slate-500 block mt-0.5">(${formatNoteNameES(q.note1)} → ${formatNoteNameES(q.note2)})</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('print-sheet-container').innerHTML = html;
+      closePrintModal();
+      setTimeout(() => window.print(), 150);
+    }
+
+    // =========================================================================
+    // 9. INICIALIZACIÓN SEGURA AL CARGAR LA PÁGINA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initCreatorUI();
+      generateExamQuestions(true);
+    });
+  </script>
+</body>
+</html>
